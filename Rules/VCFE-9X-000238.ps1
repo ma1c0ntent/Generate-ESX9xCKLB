@@ -1,0 +1,88 @@
+$uuid = New-Guid | Select-Object -ExpandProperty Guid
+[ordered]@{
+    group_id_src = "V-XXXXXX"
+    group_tree = @(
+        @{
+            id = "V-XXXXXX"
+            title = "SRG-OS-000480-VMM-002000"
+            description = "<GroupDescription></GroupDescription>"
+        }
+    )
+    group_id = "V-XXXXXX"
+    severity = "medium"
+    group_title = 'The ESXi host must require TPM-based configuration encryption.'
+    rule_id_src = "VCFE-9X-000238_rule"
+    rule_id = "VCFE-9X-000238"
+    rule_version = "ESXI-90-000238"
+    rule_title = 'The ESXi host must require TPM-based configuration encryption.'
+    fix_text = 'Ensure the TPM 2.0 chip is enabled in the BIOS and the ESX UI does not show any errors about a present but unavailable TPM.
+
+This setting cannot be configured until the TPM is properly enabled in firmware.
+
+From an ESXi shell, run the following command:
+
+# esxcli system settings encryption set --mode=TPM
+
+or
+
+From a PowerCLI command prompt while connected to the ESXi host, run the following commands:
+
+$esxcli = Get-EsxCli -v2
+$arguments = $esxcli.system.settings.encryption.set.CreateArgs()
+$arguments.mode = "TPM"
+$esxcli.system.settings.encryption.set.Invoke($arguments)
+
+Enter the host into maintenance mode and reboot for changes to take effect.'
+    check_content = 'If the ESXi host does not have a compatible TPM, this finding is downgraded to a CAT III.
+
+From an ESXi shell, run the following command:
+
+# esxcli system settings encryption get
+
+or
+
+From a PowerCLI command prompt while connected to the ESXi host, run the following commands:
+
+$esxcli = Get-EsxCli -v2
+$esxcli.system.settings.encryption.get.invoke() | Select Mode
+
+Expected result:
+
+Mode: TPM
+
+If the "Mode" is not set to "TPM", this is a finding.'
+    weight = "10.0"
+    check_content_ref = @{
+        href = ""
+        name = ""
+    }
+    classification = "Unclassified"
+    discussion = 'An ESXi host''s configuration consists of configuration files for each service that runs on the host. The configuration files typically reside in the /etc/ directory, but they can also reside in other namespaces. The configuration files contain run-time information about the state of the services. Over time, the default values in the configuration files might change, for example, when settings on the ESXi host are changed.
+
+A cron job backs up the ESXi configuration files periodically, when ESXi shuts down gracefully or on demand, and creates an archived configuration file in the boot bank. When ESXi reboots, it reads the archived configuration file and recreates the state that ESXi was in when the backup was taken.
+
+Before vSphere 7.0 Update 2, the archived ESXi configuration file is not encrypted. In vSphere 7.0 Update 2 and later, the archived configuration file is encrypted. When the ESXi host is configured with a Trusted Platform Module (TPM), the TPM is used to "seal" the configuration to the host, providing a strong security guarantee and additional protection from offline attacks.
+
+Configuration encryption uses the physical TPM when it is available and supported at install or upgrade time. If the TPM was added or enabled later, the ESXi host must be told to reconfigure to use the newly available TPM. Once the TPM configuration encryption is enabled, it cannot be disabled.'
+    false_positives = ""
+    false_negatives = ""
+    documentable = $false
+    security_override_guidance = ""
+    potential_impacts = ""
+    third_party_tools = ""
+    ia_controls = ""
+    responsibility = ""
+    mitigations = ""
+    mitigation_control = ""
+    legacy_ids = ""
+    ccis = @(
+        "CCI-000366"
+    )
+    reference_identifier = ""
+    uuid = $uuid
+    stig_uuid = $script:stig_uuid
+    status = "not_reviewed"
+    overrides = @{}
+    comments = ""
+    finding_details = ""
+}
